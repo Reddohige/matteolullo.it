@@ -1567,10 +1567,235 @@ body.corporate-mode .mode-button.active {
   font-size: clamp(2.2rem, 7vw, 4.5rem);
 }
 
+.proxy-heading h1 span {
+  display: block;
+  margin-top: 0.6rem;
+  color: var(--cyan);
+  font: 1.15rem "VT323", monospace;
+  letter-spacing: 0.08em;
+}
+
 .proxy-heading > p:last-child {
   color: var(--muted);
   font-size: 1.1rem;
   line-height: 1.7;
+}
+
+.proxy-project-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(280px, 0.85fr);
+  gap: clamp(1.5rem, 5vw, 4rem);
+  align-items: center;
+  margin: 3rem 0;
+}
+
+.proxy-project-visual {
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: #e8edf0;
+  box-shadow: var(--shadow);
+}
+
+.proxy-project-visual img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.proxy-project-visual figcaption {
+  padding: 0.75rem 1rem;
+  background: #101723;
+  color: var(--muted);
+  font: 1.1rem "VT323", monospace;
+}
+
+.proxy-project-copy h2,
+.proxy-builder-heading h2 {
+  margin: 0.5rem 0 1rem;
+  font-size: clamp(1.45rem, 3vw, 2.2rem);
+}
+
+.proxy-project-copy > p:not(.proxy-eyebrow),
+.proxy-builder-heading > div > p:last-child {
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+.proxy-manual-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--cyan);
+  font-family: "VT323", monospace;
+  font-size: 1.25rem;
+}
+
+.proxy-spec-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 2rem 0 4rem;
+}
+
+.proxy-spec-grid article {
+  display: grid;
+  gap: 0.35rem;
+  padding: 1rem;
+  border: 1px solid rgba(69, 240, 223, 0.2);
+  border-radius: 12px;
+  background: var(--panel);
+}
+
+.proxy-spec-grid strong {
+  color: var(--cyan);
+  font: 1.55rem "VT323", monospace;
+}
+
+.proxy-spec-grid span {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.proxy-builder {
+  padding: clamp(1rem, 3vw, 2rem);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--panel);
+  box-shadow: var(--shadow);
+}
+
+.proxy-builder-heading,
+.proxy-download-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.proxy-count {
+  flex: none;
+  color: var(--green);
+  font: 1.4rem "VT323", monospace;
+}
+
+.proxy-slot-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(0.55rem, 2vw, 1.1rem);
+  margin: 1.5rem auto;
+  max-width: 860px;
+}
+
+.proxy-slot {
+  min-width: 0;
+  text-align: center;
+}
+
+.proxy-slot-image {
+  position: relative;
+  display: grid;
+  width: min(100%, 210px);
+  aspect-ratio: 63 / 88;
+  margin: 0 auto;
+  overflow: hidden;
+  place-items: center;
+  border: 1px solid rgba(69, 240, 223, 0.42);
+  border-radius: 8px;
+  background: rgba(3, 5, 10, 0.7);
+  cursor: pointer;
+}
+
+.proxy-slot-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.proxy-slot-empty {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.5rem;
+  color: var(--muted);
+  font: 1.1rem "VT323", monospace;
+}
+
+.proxy-slot-empty strong {
+  color: var(--cyan);
+  font-size: 2.2rem;
+  line-height: 1;
+}
+
+.proxy-slot-number {
+  display: inline-block;
+  margin-top: 0.55rem;
+  color: var(--green);
+  font: 1rem "VT323", monospace;
+  letter-spacing: 0.06em;
+}
+
+.proxy-slot-remove {
+  display: block;
+  margin: 0.25rem auto 0;
+  padding: 0.25rem 0.5rem;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: 1rem "VT323", monospace;
+  cursor: pointer;
+}
+
+.proxy-slot-remove:hover {
+  color: var(--orange);
+}
+
+.proxy-download-row {
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.proxy-download-row p {
+  max-width: 620px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.proxy-download-row .proxy-print {
+  width: auto;
+  min-width: 190px;
+  flex: none;
+  padding: 0.8rem 1rem;
+  background: rgba(69, 240, 223, 0.1);
+  font-family: "VT323", monospace;
+  font-size: 1.35rem;
+}
+
+.proxy-project-note {
+  margin-top: 1.5rem;
+  padding: 1rem 1.2rem;
+  border-left: 3px solid var(--orange);
+  background: rgba(5, 8, 16, 0.7);
+}
+
+.proxy-project-note strong {
+  color: var(--orange);
+  font-family: "VT323", monospace;
+  font-size: 1.25rem;
+}
+
+.proxy-project-note p {
+  margin-bottom: 0;
+  color: var(--muted);
+  font-size: 0.88rem;
+  line-height: 1.6;
 }
 
 .proxy-workspace {
@@ -1743,6 +1968,30 @@ body.corporate-mode .mode-button.active {
 @media (max-width: 760px) {
   .proxy-heading {
     margin-top: 2rem;
+  }
+
+  .proxy-project-intro {
+    grid-template-columns: 1fr;
+    margin: 2rem 0;
+  }
+
+  .proxy-spec-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-bottom: 2.5rem;
+  }
+
+  .proxy-builder-heading,
+  .proxy-download-row {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .proxy-count {
+    align-self: flex-start;
+  }
+
+  .proxy-download-row .proxy-print {
+    width: 100%;
   }
 
   .proxy-workspace {

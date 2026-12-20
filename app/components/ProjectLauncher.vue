@@ -32,7 +32,7 @@ const projectGroups = [
       {
         icon: "▧",
         title: "ProxyStation",
-        description: "Prepara fogli A4 di proxy stampabili da un’immagine caricata.",
+        description: "Crea nove proxy A4 e scarica il foglio in PDF a misura reale.",
         href: "/prj/proxystation/",
       },
       {
