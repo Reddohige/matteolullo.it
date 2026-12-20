@@ -1,6 +1,6 @@
 <script setup lang="ts">
 const projectStats = [
-  ["html tools", "9"],
+  ["html tools", "10"],
   ["folders", "7"],
   ["status", "ready"],
   ["base url", "/prj/"],
@@ -28,6 +28,12 @@ const projectGroups = [
         title: "Gambling",
         description: "Tool collegato ai tornei per prove, casualità e probabilità.",
         href: "/prj/gambling.html",
+      },
+      {
+        icon: "▧",
+        title: "ProxyStation",
+        description: "Crea nove proxy A4 e scarica il foglio in PDF a misura reale.",
+        href: "/prj/proxystation/",
       },
       {
         icon: "◆",

@@ -52,10 +52,16 @@ const offlineStaticUrls = [
   "/doc/Matteo_Lullo_CV.pdf",
   "/doc/ENG_Matteo_Lullo_CV.pdf",
   "/prj/",
+  "/prj/proxystation/",
+  "/img/proxystation-a4-v2-1.png",
+  "/doc/Manuale_ProxyStation_A4_V2_1.pdf",
 ];
 
 const isCorporate = computed(() => mode.value === "corporate");
 const isProjectRoute = computed(() => route.path === "/prj" || route.path === "/prj/");
+const isProxyStationRoute = computed(
+  () => route.path === "/prj/proxystation" || route.path === "/prj/proxystation/",
+);
 
 let buildLoopTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -208,7 +214,7 @@ onMounted(() => {
   );
   setMode(savedMode === "corporate" ? "corporate" : "matteoOS");
 
-  if (!isProjectRoute.value && mode.value === "matteoOS") {
+  if (!isProjectRoute.value && !isProxyStationRoute.value && mode.value === "matteoOS") {
     buildLoopTimer = setTimeout(startBuildLoopTyping, buildLoopBootDelay);
   }
 
@@ -223,7 +229,7 @@ onMounted(() => {
 });
 
 watch([language, mode], ([, nextMode]) => {
-  if (isProjectRoute.value) {
+  if (isProjectRoute.value || isProxyStationRoute.value) {
     clearBuildLoopTimer();
     return;
   }
@@ -250,9 +256,10 @@ onUnmounted(() => {
 
 <template>
   <div>
-    <BootLoader v-if="!isProjectRoute" :visible="bootVisible" />
+    <BootLoader v-if="!isProjectRoute && !isProxyStationRoute" :visible="bootVisible" />
 
     <ProjectLauncher v-if="isProjectRoute" />
+    <ProxyStation v-else-if="isProxyStationRoute" />
 
     <main v-else class="page">
       <div
@@ -451,6 +458,9 @@ onUnmounted(() => {
                   <a href="https://reddohige.itch.io/" target="_blank" rel="noopener">
                     Giochi e prototipi su itch.io
                   </a>
+                  <a href="/prj/proxystation/" target="_blank" rel="noopener">
+                    ProxyStation A4 - stazione 3D per rifilare le proxy
+                  </a>
                 </div>
                 <div class="creative-links" aria-label="Progetti tecnici">
                   <h2>TECH_OUTPUT()</h2>
@@ -632,6 +642,9 @@ onUnmounted(() => {
                   </a>
                   <a href="https://reddohige.itch.io/" target="_blank" rel="noopener">
                     Games and prototypes on itch.io
+                  </a>
+                  <a href="/prj/proxystation/" target="_blank" rel="noopener">
+                    ProxyStation A4 - modular 3D printed proxy cutting station
                   </a>
                 </div>
                 <div class="creative-links" aria-label="Technical projects">

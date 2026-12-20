@@ -11,6 +11,9 @@ const PRECACHE_URLS = [
   "/doc/Matteo_Lullo_CV.pdf",
   "/doc/ENG_Matteo_Lullo_CV.pdf",
   "/prj/",
+  "/prj/proxystation/",
+  "/img/proxystation-a4-v2-1.png",
+  "/doc/Manuale_ProxyStation_A4_V2_1.pdf",
 ];
 
 const isHttpRequest = (request) =>
