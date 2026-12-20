@@ -10,7 +10,7 @@ export default defineNuxtConfig({
     preset: "static",
     prerender: {
       crawlLinks: false,
-      routes: ["/", "/prj/"],
+      routes: ["/", "/prj/", "/prj/proxystation/"],
     },
   },
   vite: {

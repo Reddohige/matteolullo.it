@@ -52,10 +52,14 @@ const offlineStaticUrls = [
   "/doc/Matteo_Lullo_CV.pdf",
   "/doc/ENG_Matteo_Lullo_CV.pdf",
   "/prj/",
+  "/prj/proxystation/",
 ];
 
 const isCorporate = computed(() => mode.value === "corporate");
 const isProjectRoute = computed(() => route.path === "/prj" || route.path === "/prj/");
+const isProxyStationRoute = computed(
+  () => route.path === "/prj/proxystation" || route.path === "/prj/proxystation/",
+);
 
 let buildLoopTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -208,7 +212,7 @@ onMounted(() => {
   );
   setMode(savedMode === "corporate" ? "corporate" : "matteoOS");
 
-  if (!isProjectRoute.value && mode.value === "matteoOS") {
+  if (!isProjectRoute.value && !isProxyStationRoute.value && mode.value === "matteoOS") {
     buildLoopTimer = setTimeout(startBuildLoopTyping, buildLoopBootDelay);
   }
 
@@ -223,7 +227,7 @@ onMounted(() => {
 });
 
 watch([language, mode], ([, nextMode]) => {
-  if (isProjectRoute.value) {
+  if (isProjectRoute.value || isProxyStationRoute.value) {
     clearBuildLoopTimer();
     return;
   }
@@ -250,9 +254,10 @@ onUnmounted(() => {
 
 <template>
   <div>
-    <BootLoader v-if="!isProjectRoute" :visible="bootVisible" />
+    <BootLoader v-if="!isProjectRoute && !isProxyStationRoute" :visible="bootVisible" />
 
     <ProjectLauncher v-if="isProjectRoute" />
+    <ProxyStation v-else-if="isProxyStationRoute" />
 
     <main v-else class="page">
       <div
