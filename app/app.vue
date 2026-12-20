@@ -458,6 +458,9 @@ onUnmounted(() => {
                   <a href="https://reddohige.itch.io/" target="_blank" rel="noopener">
                     Giochi e prototipi su itch.io
                   </a>
+                  <a href="/prj/proxystation/" target="_blank" rel="noopener">
+                    ProxyStation A4 - stazione 3D per rifilare le proxy
+                  </a>
                 </div>
                 <div class="creative-links" aria-label="Progetti tecnici">
                   <h2>TECH_OUTPUT()</h2>
@@ -639,6 +642,9 @@ onUnmounted(() => {
                   </a>
                   <a href="https://reddohige.itch.io/" target="_blank" rel="noopener">
                     Games and prototypes on itch.io
+                  </a>
+                  <a href="/prj/proxystation/" target="_blank" rel="noopener">
+                    ProxyStation A4 - modular 3D printed proxy cutting station
                   </a>
                 </div>
                 <div class="creative-links" aria-label="Technical projects">

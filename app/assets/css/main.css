@@ -1556,7 +1556,9 @@ body.corporate-mode .mode-button.active {
 .proxy-eyebrow,
 .proxy-preview-card small {
   color: var(--green);
-  font: 1.25rem "VT323", monospace;
+  font:
+    1.25rem "VT323",
+    monospace;
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
@@ -1571,7 +1573,9 @@ body.corporate-mode .mode-button.active {
   display: block;
   margin-top: 0.6rem;
   color: var(--cyan);
-  font: 1.15rem "VT323", monospace;
+  font:
+    1.15rem "VT323",
+    monospace;
   letter-spacing: 0.08em;
 }
 
@@ -1608,7 +1612,9 @@ body.corporate-mode .mode-button.active {
   padding: 0.75rem 1rem;
   background: #101723;
   color: var(--muted);
-  font: 1.1rem "VT323", monospace;
+  font:
+    1.1rem "VT323",
+    monospace;
 }
 
 .proxy-project-copy h2,
@@ -1654,7 +1660,9 @@ body.corporate-mode .mode-button.active {
 
 .proxy-spec-grid strong {
   color: var(--cyan);
-  font: 1.55rem "VT323", monospace;
+  font:
+    1.55rem "VT323",
+    monospace;
 }
 
 .proxy-spec-grid span {
@@ -1681,7 +1689,150 @@ body.corporate-mode .mode-button.active {
 .proxy-count {
   flex: none;
   color: var(--green);
-  font: 1.4rem "VT323", monospace;
+  font:
+    1.4rem "VT323",
+    monospace;
+}
+
+.proxy-dropzone {
+  display: grid;
+  min-height: 180px;
+  margin: 1.5rem 0;
+  padding: 1.4rem;
+  place-content: center;
+  justify-items: center;
+  gap: 0.45rem;
+  border: 1px dashed rgba(69, 240, 223, 0.5);
+  border-radius: 12px;
+  background: rgba(3, 5, 10, 0.45);
+  color: var(--muted);
+  text-align: center;
+  cursor: pointer;
+  transition:
+    background 0.18s ease,
+    border-color 0.18s ease,
+    transform 0.18s ease;
+}
+
+.proxy-dropzone:hover,
+.proxy-dropzone.is-dragging {
+  transform: translateY(-2px);
+  border-color: var(--cyan);
+  background: rgba(69, 240, 223, 0.09);
+}
+
+.proxy-dropzone strong {
+  color: var(--text);
+  font-size: 1.1rem;
+}
+
+.proxy-dropzone > span:last-child {
+  font-size: 0.82rem;
+}
+
+.proxy-drop-icon {
+  color: var(--cyan);
+  font:
+    2rem "VT323",
+    monospace;
+}
+
+.proxy-source-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin: -0.5rem 0 1.25rem;
+}
+
+.proxy-source-item {
+  display: flex;
+  max-width: 100%;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+  background: rgba(5, 8, 16, 0.65);
+}
+
+.proxy-source-item img {
+  width: 30px;
+  height: 42px;
+  flex: none;
+  border-radius: 3px;
+  object-fit: cover;
+}
+
+.proxy-source-item span {
+  max-width: min(220px, 42vw);
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 0.78rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.proxy-source-item button {
+  flex: none;
+  border: 0;
+  background: transparent;
+  color: var(--orange);
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+
+.proxy-quantity-row {
+  display: grid;
+  grid-template-columns: auto 90px minmax(0, 1fr);
+  gap: 0.85rem;
+  align-items: center;
+  margin: 1.25rem 0;
+  padding: 1rem;
+  border: 1px solid rgba(69, 240, 223, 0.18);
+  border-radius: 10px;
+  background: rgba(5, 8, 16, 0.55);
+}
+
+.proxy-quantity-row label {
+  color: var(--text);
+  font-size: 0.9rem;
+}
+
+.proxy-quantity-row input {
+  width: 100%;
+  min-height: 42px;
+  padding: 0.45rem 0.55rem;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: rgba(3, 5, 10, 0.75);
+  color: var(--text);
+  font:
+    1.3rem "VT323",
+    monospace;
+}
+
+.proxy-quantity-row > span {
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
+.proxy-output-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(0.55rem, 2vw, 1.1rem);
+  max-width: 860px;
+  margin: 1.5rem auto;
+}
+
+.proxy-output-grid .proxy-slot img {
+  display: block;
+  width: min(100%, 210px);
+  aspect-ratio: 63 / 88;
+  margin: 0 auto;
+  border: 1px solid rgba(69, 240, 223, 0.35);
+  border-radius: 8px;
+  object-fit: cover;
 }
 
 .proxy-slot-grid {
@@ -1722,7 +1873,9 @@ body.corporate-mode .mode-button.active {
   gap: 0.35rem;
   padding: 0.5rem;
   color: var(--muted);
-  font: 1.1rem "VT323", monospace;
+  font:
+    1.1rem "VT323",
+    monospace;
 }
 
 .proxy-slot-empty strong {
@@ -1735,7 +1888,9 @@ body.corporate-mode .mode-button.active {
   display: inline-block;
   margin-top: 0.55rem;
   color: var(--green);
-  font: 1rem "VT323", monospace;
+  font:
+    1rem "VT323",
+    monospace;
   letter-spacing: 0.06em;
 }
 
@@ -1746,7 +1901,9 @@ body.corporate-mode .mode-button.active {
   border: 0;
   background: transparent;
   color: var(--muted);
-  font: 1rem "VT323", monospace;
+  font:
+    1rem "VT323",
+    monospace;
   cursor: pointer;
 }
 
@@ -1907,7 +2064,11 @@ body.corporate-mode .mode-button.active {
   place-items: center;
   background:
     linear-gradient(rgba(7, 9, 15, 0.35), rgba(7, 9, 15, 0.7)),
-    repeating-linear-gradient(45deg, transparent 0 12px, rgba(255, 255, 255, 0.025) 12px 24px),
+    repeating-linear-gradient(
+      45deg,
+      transparent 0 12px,
+      rgba(255, 255, 255, 0.025) 12px 24px
+    ),
     var(--panel-strong);
 }
 
@@ -1986,6 +2147,14 @@ body.corporate-mode .mode-button.active {
     flex-direction: column;
   }
 
+  .proxy-quantity-row {
+    grid-template-columns: 1fr 72px;
+  }
+
+  .proxy-quantity-row > span {
+    grid-column: 1 / -1;
+  }
+
   .proxy-count {
     align-self: flex-start;
   }
@@ -2050,7 +2219,9 @@ body.corporate-mode .mode-button.active {
 
   .proxy-print-card strong {
     overflow: hidden;
-    font: 9pt/1.2 Arial, sans-serif;
+    font:
+      9pt/1.2 Arial,
+      sans-serif;
     text-overflow: ellipsis;
     white-space: nowrap;
   }

@@ -1,36 +1,68 @@
 <script setup lang="ts">
-const proxyImages = ref<(File | null)[]>(Array(9).fill(null));
-const previewUrls = ref<(string | null)[]>(Array(9).fill(null));
+const proxyImages = ref<Array<{ file: File; url: string }>>([]);
+const proxyCountValue = ref(1);
+const proxyCount = computed({
+  get: () => proxyCountValue.value,
+  set: (value: number) => {
+    proxyCountValue.value = Math.max(1, Math.min(9, Math.round(Number(value) || 1)));
+  },
+});
 const isGenerating = ref(false);
+const isDragging = ref(false);
+const fileInput = ref<HTMLInputElement | null>(null);
 
-const filledSlots = computed(() => proxyImages.value.filter(Boolean).length);
-const canDownload = computed(() => filledSlots.value === 9 && !isGenerating.value);
+const outputImages = computed(() => {
+  if (!proxyImages.value.length) return [];
+  return Array.from(
+    { length: proxyCount.value },
+    (_, index) => proxyImages.value[index % proxyImages.value.length],
+  );
+});
+const canDownload = computed(() => proxyImages.value.length > 0 && !isGenerating.value);
 
-const setProxyImage = (event: Event, index: number) => {
+const addImages = (files: FileList | File[]) => {
+  const wasEmpty = proxyImages.value.length === 0;
+  const availableSlots = 9 - proxyImages.value.length;
+  const imageFiles = Array.from(files)
+    .filter((file) => file.type.startsWith("image/"))
+    .slice(0, availableSlots);
+
+  proxyImages.value.push(
+    ...imageFiles.map((file) => ({ file, url: URL.createObjectURL(file) })),
+  );
+
+  if (wasEmpty && imageFiles.length) {
+    proxyCount.value = imageFiles.length;
+  }
+};
+
+const onFilesSelected = (event: Event) => {
   const input = event.target as HTMLInputElement;
-  const file = input.files?.[0];
-  if (!file || !file.type.startsWith("image/")) return;
-
-  const previousUrl = previewUrls.value[index];
-  if (previousUrl) URL.revokeObjectURL(previousUrl);
-
-  proxyImages.value[index] = file;
-  previewUrls.value[index] = URL.createObjectURL(file);
+  if (input.files) addImages(input.files);
   input.value = "";
 };
 
+const onDrop = (event: DragEvent) => {
+  isDragging.value = false;
+  if (event.dataTransfer?.files) addImages(event.dataTransfer.files);
+};
+
 const removeProxyImage = (index: number) => {
-  const previousUrl = previewUrls.value[index];
-  if (previousUrl) URL.revokeObjectURL(previousUrl);
-  proxyImages.value[index] = null;
-  previewUrls.value[index] = null;
+  URL.revokeObjectURL(proxyImages.value[index].url);
+  proxyImages.value.splice(index, 1);
+  if (!proxyImages.value.length) {
+    proxyCount.value = 1;
+  } else {
+    proxyCount.value = Math.min(proxyCount.value, 9);
+  }
 };
 
 const loadImage = (source: string) =>
   new Promise<HTMLImageElement>((resolve, reject) => {
     const image = new Image();
     image.onload = () => resolve(image);
-    image.onerror = () => reject(new Error("Impossibile leggere una delle immagini selezionate."));
+    image.onerror = () =>
+      reject(new Error("Impossibile leggere una delle immagini selezionate."));
     image.src = source;
   });
 
@@ -80,7 +112,9 @@ const imageAsJpeg = async (source: string) => {
 const createPdf = async (jpegImages: Uint8Array[]) => {
   const encoder = new TextEncoder();
   const chunks: Uint8Array[] = [];
-  const offsets = Array(14).fill(0) as number[];
+  const contentObjectIndex = jpegImages.length + 4;
+  const objectCount = jpegImages.length + 5;
+  const offsets = Array(objectCount).fill(0) as number[];
   let byteLength = 0;
 
   const writeBytes = (bytes: Uint8Array) => {
@@ -97,10 +131,12 @@ const createPdf = async (jpegImages: Uint8Array[]) => {
   writeObject(1, "<< /Type /Catalog /Pages 2 0 R >>");
   writeObject(2, "<< /Type /Pages /Kids [3 0 R] /Count 1 >>");
 
-  const imageResources = jpegImages.map((_, index) => `/Proxy${index + 1} ${index + 4} 0 R`).join(" ");
+  const imageResources = jpegImages
+    .map((_, index) => `/Proxy${index + 1} ${index + 4} 0 R`)
+    .join(" ");
   writeObject(
     3,
-    `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.2756 841.8898] /Resources << /XObject << ${imageResources} >> >> /Contents 13 0 R >>`,
+    `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.2756 841.8898] /Resources << /XObject << ${imageResources} >> >> /Contents ${contentObjectIndex} 0 R >>`,
   );
 
   for (const [index, bytes] of jpegImages.entries()) {
@@ -125,22 +161,41 @@ const createPdf = async (jpegImages: Uint8Array[]) => {
       const y = (297 - topMargin - (row + 1) * cardHeight) * mmToPoints;
       const width = cardWidth * mmToPoints;
       const height = cardHeight * mmToPoints;
-      return `q ${width.toFixed(3)} 0 0 ${height.toFixed(3)} ${x.toFixed(3)} ${y.toFixed(3)} cm /Proxy${index + 1} Do Q\n0.45 w 0.55 G ${x.toFixed(3)} ${y.toFixed(3)} ${width.toFixed(3)} ${height.toFixed(3)} re S\n`;
+      return `q ${width.toFixed(3)} 0 0 ${height.toFixed(3)} ${x.toFixed(3)} ${y.toFixed(3)} cm /Proxy${index + 1} Do Q\n`;
     })
     .join("");
-  const contentBytes = encoder.encode(drawingCommands);
+  const gridLeft = leftMargin * mmToPoints;
+  const gridRight = (leftMargin + 3 * cardWidth) * mmToPoints;
+  const gridBottom = (297 - topMargin - 3 * cardHeight) * mmToPoints;
+  const gridTop = (297 - topMargin) * mmToPoints;
+  const cutGuides = [
+    ...Array.from({ length: 4 }, (_, index) => {
+      const x = (leftMargin + index * cardWidth) * mmToPoints;
+      return `${x.toFixed(3)} ${gridBottom.toFixed(3)} m ${x.toFixed(3)} ${gridTop.toFixed(3)} l`;
+    }),
+    ...Array.from({ length: 4 }, (_, index) => {
+      const y = (297 - topMargin - index * cardHeight) * mmToPoints;
+      return `${gridLeft.toFixed(3)} ${y.toFixed(3)} m ${gridRight.toFixed(3)} ${y.toFixed(3)} l`;
+    }),
+  ].join("\n");
+  const pageCommands = `${drawingCommands}0.45 w 0.55 G\n${cutGuides}\nS\n`;
+  const contentBytes = encoder.encode(pageCommands);
 
-  offsets[13] = byteLength;
-  writeText(`13 0 obj\n<< /Length ${contentBytes.length} >>\nstream\n`);
+  offsets[contentObjectIndex] = byteLength;
+  writeText(
+    `${contentObjectIndex} 0 obj\n<< /Length ${contentBytes.length} >>\nstream\n`,
+  );
   writeBytes(contentBytes);
   writeText("endstream\nendobj\n");
 
   const xrefOffset = byteLength;
-  writeText("xref\n0 14\n0000000000 65535 f \n");
+  writeText(`xref\n0 ${objectCount}\n0000000000 65535 f \n`);
   for (let index = 1; index < offsets.length; index += 1) {
     writeText(`${offsets[index].toString().padStart(10, "0")} 00000 n \n`);
   }
-  writeText(`trailer\n<< /Size 14 /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`);
+  writeText(
+    `trailer\n<< /Size ${objectCount} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`,
+  );
 
   return new Blob(chunks, { type: "application/pdf" });
 };
@@ -150,26 +205,26 @@ const downloadPdf = async () => {
 
   isGenerating.value = true;
   try {
-    const imageSources = previewUrls.value.filter((source): source is string => source !== null);
+    const imageSources = outputImages.value.map((proxy) => proxy.url);
     const jpegImages = await Promise.all(imageSources.map(imageAsJpeg));
     const pdf = await createPdf(jpegImages);
     const downloadUrl = URL.createObjectURL(pdf);
     const anchor = document.createElement("a");
     anchor.href = downloadUrl;
-    anchor.download = "proxystation-a4-9-proxy.pdf";
+    anchor.download = `proxystation-a4-${proxyCount.value}-proxy${proxyCount.value === 1 ? "" : "e"}.pdf`;
     anchor.click();
     window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
   } catch (error) {
-    window.alert(error instanceof Error ? error.message : "Non è stato possibile generare il PDF.");
+    window.alert(
+      error instanceof Error ? error.message : "Non è stato possibile generare il PDF.",
+    );
   } finally {
     isGenerating.value = false;
   }
 };
 
 onUnmounted(() => {
-  previewUrls.value.forEach((url) => {
-    if (url) URL.revokeObjectURL(url);
-  });
+  proxyImages.value.forEach((proxy) => URL.revokeObjectURL(proxy.url));
 });
 </script>
 
@@ -184,8 +239,8 @@ onUnmounted(() => {
       <p class="proxy-eyebrow">&gt; tabletop tools / A4 cutting station</p>
       <h1>ProxyStation <span>A4 · V2.1</span></h1>
       <p>
-        Nove proxy, una pagina A4, dimensioni reali. Prepara la griglia, scarica il PDF e
-        rifinisci le carte con la stazione modulare.
+        Da una a nove proxy su A4, in dimensioni reali. Componi la griglia, scarica il PDF
+        e rifinisci le carte con la stazione modulare.
       </p>
     </header>
 
@@ -207,10 +262,16 @@ onUnmounted(() => {
         </p>
         <p>
           La versione A4 V2.1 ricostruisce il progetto in OpenSCAD: quattro angoli e guide
-          componibili, stampabili in parti per un piano fino a 180 × 180 mm. Il montaggio
-          è a incastro e non richiede colla.
+          componibili, stampabili in parti per un piano fino a 180 × 180 mm. Il telaio
+          assemblato misura 239 × 326 mm e la fessura nominale per la lama è di 1,4 mm. Il
+          montaggio è a incastro e non richiede colla.
         </p>
-        <a class="proxy-manual-link" href="/doc/Manuale_ProxyStation_A4_V2_1.pdf" target="_blank" rel="noreferrer">
+        <a
+          class="proxy-manual-link"
+          href="/doc/Manuale_ProxyStation_A4_V2_1.pdf"
+          target="_blank"
+          rel="noreferrer"
+        >
           Apri il manuale PDF <span aria-hidden="true">↗</span>
         </a>
       </div>
@@ -228,48 +289,90 @@ onUnmounted(() => {
         <div>
           <p class="proxy-eyebrow">&gt; sheet builder</p>
           <h2 id="proxy-builder-title">Componi il foglio A4</h2>
-          <p>Carica un’immagine in ciascuno slot. L’anteprima ritaglia al formato 63 × 88 mm.</p>
+          <p>Trascina le immagini qui sotto o scegli i file dal dispositivo.</p>
         </div>
-        <span class="proxy-count">{{ filledSlots }} / 9 immagini</span>
+        <span class="proxy-count">{{ outputImages.length }} / 9 proxy</span>
       </div>
 
-      <div class="proxy-slot-grid">
-        <article v-for="index in 9" :key="index" class="proxy-slot">
-          <label class="proxy-slot-image" :for="`proxy-upload-${index}`">
-            <img
-              v-if="previewUrls[index - 1]"
-              :src="previewUrls[index - 1] || undefined"
-              :alt="`Anteprima proxy ${index}`"
-            />
-            <span v-else class="proxy-slot-empty"><strong>+</strong>Carica immagine</span>
-            <input
-              :id="`proxy-upload-${index}`"
-              class="proxy-file-input"
-              type="file"
-              accept="image/*"
-              :aria-label="`Carica immagine proxy ${index}`"
-              @change="setProxyImage($event, index - 1)"
-            />
-          </label>
-          <span class="proxy-slot-number">PROXY {{ String(index).padStart(2, "0") }}</span>
+      <label
+        class="proxy-dropzone"
+        :class="{ 'is-dragging': isDragging }"
+        @dragenter.prevent="isDragging = true"
+        @dragover.prevent="isDragging = true"
+        @dragleave.prevent="isDragging = false"
+        @drop.prevent="onDrop"
+      >
+        <input
+          ref="fileInput"
+          class="proxy-file-input"
+          type="file"
+          accept="image/*"
+          multiple
+          aria-label="Scegli una o più immagini per le proxy"
+          @change="onFilesSelected"
+        />
+        <span class="proxy-drop-icon">⇧</span>
+        <strong>Trascina qui le immagini</strong>
+        <span>oppure clicca per selezionarle · massimo 9 immagini diverse</span>
+      </label>
+
+      <div v-if="proxyImages.length" class="proxy-source-list">
+        <article
+          v-for="(proxy, index) in proxyImages"
+          :key="proxy.url"
+          class="proxy-source-item"
+        >
+          <img :src="proxy.url" :alt="`Immagine sorgente ${index + 1}`" />
+          <span :title="proxy.file.name">{{ proxy.file.name }}</span>
           <button
-            v-if="previewUrls[index - 1]"
-            class="proxy-slot-remove"
             type="button"
-            :aria-label="`Rimuovi immagine proxy ${index}`"
-            @click="removeProxyImage(index - 1)"
+            :aria-label="`Rimuovi ${proxy.file.name}`"
+            @click="removeProxyImage(index)"
           >
-            Rimuovi
+            ×
           </button>
+        </article>
+      </div>
+
+      <div class="proxy-quantity-row">
+        <label for="proxy-count">Quante proxy vuoi nel PDF?</label>
+        <input
+          id="proxy-count"
+          v-model.number="proxyCount"
+          type="number"
+          min="1"
+          max="9"
+        />
+        <span>
+          Se chiedi più copie delle immagini caricate, vengono ripetute in sequenza.
+        </span>
+      </div>
+
+      <div
+        v-if="outputImages.length"
+        class="proxy-output-grid"
+        aria-label="Anteprima delle proxy nel PDF"
+      >
+        <article v-for="(proxy, index) in outputImages" :key="index" class="proxy-slot">
+          <img :src="proxy.url" :alt="`Anteprima proxy ${index + 1}`" />
+          <span class="proxy-slot-number"
+            >PROXY {{ String(index + 1).padStart(2, "0") }}</span
+          >
         </article>
       </div>
 
       <div class="proxy-download-row">
         <p>
-          Il PDF contiene una pagina A4 con nove immagini, ciascuna a misura reale. Per
-          mantenere le dimensioni, stampa al 100% senza “adatta alla pagina”.
+          Il PDF include tutte le guide di taglio della griglia 3 × 3. Le proxy occupano
+          le prime celle e quelle non usate restano vuote. Ogni carta misura 63 × 88 mm;
+          stampa al 100% senza “adatta alla pagina”.
         </p>
-        <button class="proxy-print" type="button" :disabled="!canDownload" @click="downloadPdf">
+        <button
+          class="proxy-print"
+          type="button"
+          :disabled="!canDownload"
+          @click="downloadPdf"
+        >
           {{ isGenerating ? "Creo il PDF…" : "Scarica PDF A4" }}
         </button>
       </div>
@@ -279,8 +382,8 @@ onUnmounted(() => {
       <strong>Nota sulla V2.1</strong>
       <p>
         Questa versione è una ricostruzione parametrica da collaudare, non una replica
-        binaria della V2 precedente. Le misure sono nominali: tolleranze di stampa, lama
-        e carta possono influire sul risultato. Prima di stampare tutto, il manuale
+        binaria della V2 precedente. Le misure sono nominali: tolleranze di stampa, lama e
+        carta possono influire sul risultato. Prima di stampare tutto, il manuale
         consiglia di provare gli incastri e verificare la griglia su carta al 100%.
       </p>
     </aside>
